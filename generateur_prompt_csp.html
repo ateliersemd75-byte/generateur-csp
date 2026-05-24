@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Générateur de prompt CSP — ID Formation</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+  :root {
+    --purple: #534AB7;
+    --purple-light: #EEEDFE;
+    --purple-border: #AFA9EC;
+    --purple-dark: #3C3489;
+    --purple-text: #26215C;
+    --teal: #0F6E56;
+    --teal-light: #E1F5EE;
+    --teal-border: #9FE1CB;
+    --gray-bg: #F8F8F6;
+    --gray-border: #E2E0DA;
+    --gray-text: #5F5E5A;
+    --text: #1a1a18;
+    --text-muted: #6b6966;
+    --white: #fff;
+    --radius: 8px;
+    --radius-lg: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; background: var(--gray-bg); color: var(--text); min-height: 100vh; }
+
+  .header { background: var(--white); border-bottom: 1px solid var(--gray-border); padding: 1rem 1.5rem; display: flex; align-items: center; gap: 12px; }
+  .header-logo { width: 36px; height: 36px; background: var(--purple); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 16px; font-weight: 700; flex-shrink: 0; }
+  .header-title { font-size: 15px; font-weight: 600; color: var(--text); }
+  .header-sub { font-size: 12px; color: var(--text-muted); margin-top: 1px; }
+  .rgpd-chip { margin-left: auto; display: flex; align-items: center; gap: 5px; background: var(--teal-light); color: var(--teal); border-radius: 20px; padding: 4px 10px; font-size: 12px; font-weight: 500; }
+
+  .container { max-width: 720px; margin: 0 auto; padding: 1.5rem 1rem; }
+
+  .step-bar { display: flex; gap: 4px; margin-bottom: 1.5rem; }
+  .step-bar div { flex: 1; height: 4px; border-radius: 2px; background: var(--gray-border); transition: background .2s; }
+  .step-bar div.done { background: var(--teal-border); }
+  .step-bar div.active { background: var(--purple); }
+
+  .step { display: none; }
+  .step.active { display: block; }
+
+  .slab { font-size: 11px; font-weight: 600; letter-spacing: .07em; color: var(--text-muted); text-transform: uppercase; margin: 1.2rem 0 .5rem; }
+
+  .rgpd-banner { background: var(--purple-light); border: 1px solid var(--purple-border); border-radius: var(--radius); padding: 10px 14px; font-size: 13px; color: var(--purple-text); margin-bottom: 1rem; display: flex; align-items: flex-start; gap: 8px; line-height: 1.55; }
+  .rgpd-banner i { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+
+  .card { background: var(--white); border: 1px solid var(--gray-border); border-radius: var(--radius-lg); padding: 1rem 1.25rem; margin-bottom: .75rem; }
+
+  .grille-btn { width: 100%; text-align: left; padding: .7rem 1rem; border: 1px solid var(--gray-border); border-radius: var(--radius); background: var(--white); cursor: pointer; margin-bottom: .4rem; display: flex; align-items: center; gap: 10px; transition: all .13s; }
+  .grille-btn:hover { background: var(--gray-bg); border-color: #ccc; }
+  .grille-btn.sel { border: 2px solid var(--purple); background: var(--purple-light); }
+  .gl { font-size: 14px; font-weight: 600; color: var(--text); }
+  .gs { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .gbadge { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 10px; background: var(--gray-bg); color: var(--gray-text); margin-left: auto; white-space: nowrap; }
+  .grille-btn.sel .gbadge { background: var(--purple); color: #fff; }
+
+  .chk-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+  .chk { display: flex; align-items: center; gap: 7px; padding: 6px 9px; border: 1px solid var(--gray-border); border-radius: 6px; cursor: pointer; font-size: 13px; color: var(--text); transition: all .12s; user-select: none; }
+  .chk:hover { background: var(--gray-bg); }
+  .chk.on { border-color: var(--purple); background: var(--purple-light); color: var(--purple-dark); }
+  .chk-icon { width: 15px; height: 15px; border: 1.5px solid #ccc; border-radius: 3px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 10px; font-weight: 700; color: transparent; }
+  .chk.on .chk-icon { background: var(--purple); border-color: var(--purple); color: #fff; }
+
+  .rg { display: flex; gap: 6px; flex-wrap: wrap; }
+  .rb { padding: 5px 13px; border: 1px solid var(--gray-border); border-radius: 20px; font-size: 13px; cursor: pointer; color: var(--text); background: var(--white); transition: all .12s; }
+  .rb:hover { background: var(--gray-bg); }
+  .rb.on { background: var(--purple); color: #fff; border-color: var(--purple); }
+
+  .fi { width: 100%; padding: 8px 10px; border: 1px solid var(--gray-border); border-radius: var(--radius); font-size: 13px; font-family: inherit; color: var(--text); background: var(--white); transition: border-color .12s; }
+  .fi:focus { outline: none; border-color: var(--purple); }
+  .fl { font-size: 13px; font-weight: 500; color: var(--text-muted); margin-bottom: .4rem; display: block; }
+  .fs { margin-bottom: 1rem; }
+
+  .nb-input { width: 70px; padding: 7px 10px; border: 1px solid var(--gray-border); border-radius: var(--radius); font-size: 13px; font-family: inherit; color: var(--text); background: var(--white); text-align: center; }
+  .nb-input:focus { outline: none; border-color: var(--purple); }
+
+  .btn-p { padding: 9px 18px; background: var(--purple); color: #fff; border: none; border-radius: var(--radius); font-size: 13px; font-weight: 600; cursor: pointer; transition: background .13s; display: inline-flex; align-items: center; gap: 6px; }
+  .btn-p:hover { background: var(--purple-dark); }
+  .btn-p.teal { background: var(--teal); }
+  .btn-p.teal:hover { background: #085041; }
+  .btn-s { padding: 9px 16px; background: var(--white); color: var(--text); border: 1px solid var(--gray-border); border-radius: var(--radius); font-size: 13px; cursor: pointer; transition: background .12s; display: inline-flex; align-items: center; gap: 6px; }
+  .btn-s:hover { background: var(--gray-bg); }
+
+  .actions { display: flex; align-items: center; gap: 8px; margin-top: 1.25rem; flex-wrap: wrap; }
+
+  .demo-btn { padding: 5px 12px; font-size: 12px; border: 1px solid var(--purple); border-radius: 20px; color: var(--purple-dark); background: var(--purple-light); cursor: pointer; font-weight: 500; display: inline-flex; align-items: center; gap: 5px; }
+
+  .outbox { background: var(--gray-bg); border: 1px solid var(--gray-border); border-radius: var(--radius); padding: 1rem; font-size: 12.5px; line-height: 1.75; color: var(--text); white-space: pre-wrap; font-family: 'Courier New', monospace; max-height: 400px; overflow-y: auto; }
+
+  .alias-row { display: flex; align-items: center; gap: 8px; margin-bottom: .75rem; flex-wrap: wrap; }
+  .alias-tag { background: var(--purple-light); color: var(--purple-dark); border-radius: 20px; padding: 4px 12px; font-size: 13px; font-weight: 600; border: 1px solid var(--purple-border); }
+  .pill { display: inline-flex; align-items: center; gap: 5px; background: var(--teal-light); color: var(--teal); border-radius: 20px; padding: 4px 12px; font-size: 12px; font-weight: 600; margin-right: 6px; }
+  .notif { background: var(--teal-light); border: 1px solid var(--teal-border); border-radius: var(--radius); padding: 9px 13px; font-size: 13px; color: #085041; margin-bottom: 1rem; display: flex; align-items: center; gap: 7px; }
+  .copy-ok { color: var(--teal); font-size: 13px; font-weight: 600; display: none; align-items: center; gap: 4px; }
+
+  .top-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: .75rem; }
+
+  @media(max-width:500px){
+    .chk-grid { grid-template-columns: 1fr; }
+    .header { flex-wrap: wrap; }
+    .rgpd-chip { margin-left: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-logo">ID</div>
+  <div>
+    <div class="header-title">Générateur de prompt — Livrable CSP</div>
+    <div class="header-sub">ID Formation · Outil interne conseiller</div>
+  </div>
+  <div class="rgpd-chip"><i class="ti ti-shield-check"></i> Conforme RGPD</div>
+</div>
+
+<div class="container">
+  <div class="step-bar">
+    <div class="active" id="d0"></div>
+    <div id="d1"></div>
+    <div id="d2"></div>
+  </div>
+
+  <!-- ÉTAPE 0 -->
+  <div class="step active" id="s0">
+    <div class="top-row">
+      <span class="slab" style="margin:0">Type de parcours</span>
+      <button class="demo-btn" onclick="loadDemo()"><i class="ti ti-player-play"></i> Exemple démonstration</button>
+    </div>
+
+    <div class="rgpd-banner">
+      <i class="ti ti-shield-lock"></i>
+      <span><strong>Important RGPD :</strong> N'entrez aucune donnée nominative (prénom, nom, date de naissance). Le bénéficiaire est identifié uniquement par un code dossier ou alias neutre, conservé dans votre logiciel métier.</span>
+    </div>
+
+    <button class="grille-btn" data-g="1" onclick="pickG(this)">
+      <div><div class="gl">Reclassement</div><div class="gs">Retour à l'emploi — même métier</div></div>
+      <span class="gbadge">G1</span>
+    </button>
+    <button class="grille-btn" data-g="2" onclick="pickG(this)">
+      <div><div class="gl">Reconversion / Formation</div><div class="gs">Changement de métier ou formation</div></div>
+      <span class="gbadge">G2</span>
+    </button>
+    <button class="grille-btn" data-g="3" onclick="pickG(this)">
+      <div><div class="gl">Création d'entreprise</div><div class="gs">Projet entrepreneurial</div></div>
+      <span class="gbadge">G3</span>
+    </button>
+    <button class="grille-btn" data-g="4" onclick="pickG(this)">
+      <div><div class="gl">Parcours complexe</div><div class="gs">Freins, blocages, projet flou</div></div>
+      <span class="gbadge">G4</span>
+    </button>
+
+    <div class="slab">Référence dossier (code interne ou alias neutre)</div>
+    <div class="rgpd-banner" style="margin-bottom:.5rem">
+      <i class="ti ti-info-circle"></i>
+      <span>Utilisez votre référence interne (ex : <strong>DOS-2025-041</strong>) ou un alias neutre (ex : <strong>BEN-M-47</strong>). Cette référence reste locale et n'est pas transmise au modèle d'IA.</span>
+    </div>
+    <input class="fi" id="f_ref" placeholder="ex : DOS-2025-041" style="margin-bottom:1rem">
+
+    <div class="slab">Profil du bénéficiaire</div>
+    <div class="rg">
+      <div class="rb" data-g="profil" onclick="rb(this,'profil')">Autonome</div>
+      <div class="rb" data-g="profil" onclick="rb(this,'profil')">Guidé</div>
+      <div class="rb" data-g="profil" onclick="rb(this,'profil')">Renforcé</div>
+    </div>
+
+    <div class="actions">
+      <button class="btn-p" onclick="go(1)" id="b01" disabled style="opacity:.4">Continuer <i class="ti ti-arrow-right"></i></button>
+    </div>
+  </div>
+
+  <!-- ÉTAPE 1 -->
+  <div class="step" id="s1">
+    <div id="demoNote" style="display:none" class="notif"><i class="ti ti-player-play"></i> Mode démonstration — données fictives pré-remplies. Modifiez si besoin.</div>
+    <div id="formContent"></div>
+    <div class="actions">
+      <button class="btn-s" onclick="go(0)"><i class="ti ti-arrow-left"></i> Retour</button>
+      <button class="btn-p" onclick="go(2)"><i class="ti ti-wand"></i> Générer le prompt</button>
+    </div>
+  </div>
+
+  <!-- ÉTAPE 2 -->
+  <div class="step" id="s2">
+    <div style="margin-bottom:.75rem">
+      <span class="pill" id="pill1"></span>
+      <span style="font-size:13px;color:var(--text-muted)" id="pill2"></span>
+    </div>
+    <div class="alias-row">
+      <i class="ti ti-shield-check" style="color:var(--teal);font-size:16px"></i>
+      <span style="font-size:12px;color:var(--text-muted)">Réf. locale :</span>
+      <span class="alias-tag" id="aliasDisplay"></span>
+      <span style="font-size:12px;color:var(--text-muted)">— absente du prompt</span>
+    </div>
+    <div class="outbox" id="outbox"></div>
+    <div class="actions">
+      <button class="btn-p" onclick="doCopy()"><i class="ti ti-copy"></i> Copier le prompt</button>
+      <button class="btn-s" onclick="go(0)"><i class="ti ti-plus"></i> Nouveau dossier</button>
+      <span class="copy-ok" id="copyOk"><i class="ti ti-check"></i> Copié !</span>
+    </div>
+  </div>
+</div>
+
+<script>
+let G=null,isDemo=false;
+const demo={
+  ref:'DOS-2025-041',profil:'Autonome',metier:'Technicien de maintenance industrielle',
+  actions:['Candidatures offres','Candidatures spontanées','Relances','Prospection entreprises'],
+  intensite:'Élevée',ateliers:['Négociation recruteur','DMA','Simulation entretien'],
+  apport:'Argumentaire',dma:'Oui',nb:'3',res_ent:'Refus et absence de retour',
+  ajust:['Travail sur le salaire','Amélioration du discours'],
+  freins:['Manque de retour recruteurs','Marché tendu'],res:'Recherche active',
+  res_det:'Recherche active — pas encore reclassé',
+  plus:'Profil senior, 15 ans d\'expérience. Mobilité géographique restreinte. Zone tendue.'
+};
+
+function pickG(btn){
+  document.querySelectorAll('.grille-btn').forEach(b=>b.classList.remove('sel'));
+  btn.classList.add('sel');G=btn.dataset.g;
+  const b=document.getElementById('b01');b.disabled=false;b.style.opacity='1';
+}
+function rb(el,group){
+  document.querySelectorAll(`.rb[data-g="${group}"]`).forEach(b=>b.classList.remove('on'));
+  el.classList.add('on');
+}
+function go(n){
+  document.querySelectorAll('.step').forEach((s,i)=>s.classList.toggle('active',i===n));
+  ['d0','d1','d2'].forEach((id,i)=>{
+    const d=document.getElementById(id);
+    d.className=i<n?'done':i===n?'active':'';
+  });
+  if(n===1)buildForm();
+  if(n===2)buildOut();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function chkHtml(val){
+  return `<label class="chk" data-val="${val}" onclick="toggleChk(this)"><span class="chk-icon">✓</span>${val}</label>`;
+}
+function toggleChk(el){el.classList.toggle('on');}
+function preChk(cid,vals){
+  const c=document.getElementById(cid);if(!c)return;
+  c.querySelectorAll('.chk').forEach(el=>{
+    if(vals.includes(el.dataset.val||el.textContent.trim()))el.classList.add('on');
+  });
+}
+function setRb(g,v){document.querySelectorAll(`.rb[data-g="${g}"]`).forEach(b=>b.classList.toggle('on',b.textContent.trim()===v));}
+function setVal(id,v){const el=document.getElementById(id);if(el)el.value=v;}
+
+const forms={
+'1':`
+<div class="fs"><span class="fl">Secteur / métier visé</span><input class="fi" id="f_metier" placeholder="ex : Technicien de maintenance industrielle"></div>
+<div class="slab">Actions réalisées</div>
+<div class="chk-grid" id="ck_actions">${['Candidatures offres','Candidatures spontanées','Relances','Prospection entreprises','Réseau / marché caché'].map(chkHtml).join('')}</div>
+<div class="slab">Intensité des actions</div>
+<div class="rg">${['Faible','Moyenne','Élevée'].map(v=>`<div class="rb" data-g="int" onclick="rb(this,'int')">${v}</div>`).join('')}</div>
+<div class="slab">Ateliers mobilisés</div>
+<div class="chk-grid" id="ck_ateliers">${['CV / LM','Ciblage entreprises','LinkedIn / réseau','Simulation entretien','Négociation recruteur','DMA'].map(chkHtml).join('')}</div>
+<div class="slab">Apport principal des ateliers</div>
+<div class="rg">${['Posture','Argumentaire','Méthode'].map(v=>`<div class="rb" data-g="apport" onclick="rb(this,'apport')">${v}</div>`).join('')}</div>
+<div class="slab">DMA réalisée</div>
+<div class="rg">${['Oui','Non'].map(v=>`<div class="rb" data-g="dma" onclick="rb(this,'dma')">${v}</div>`).join('')}</div>
+<div class="slab">Entretiens</div>
+<div style="display:flex;align-items:center;gap:10px;margin-bottom:.75rem"><span style="font-size:13px;color:var(--text-muted)">Nombre :</span><input class="nb-input" id="f_nb" type="number" min="0" max="99" placeholder="0"></div>
+<div class="fs"><span class="fl">Résultat des entretiens</span><input class="fi" id="f_res_ent" placeholder="ex : 2 refus, 1 sans réponse"></div>
+<div class="slab">Ajustements opérés</div>
+<div class="chk-grid" id="ck_ajust">${['Travail sur le salaire','Amélioration du discours','Révision stratégie','Ciblage élargi'].map(chkHtml).join('')}</div>
+<div class="slab">Freins identifiés</div>
+<div class="chk-grid" id="ck_freins">${['Marché tendu','Niveau de salaire','Mobilité','Manque de retour recruteurs','Profil trop spécialisé','Motivation'].map(chkHtml).join('')}</div>
+<div class="slab">Résultat final</div>
+<div class="rg">${['Emploi retrouvé','Recherche active','Sans résultat'].map(v=>`<div class="rb" data-g="res" onclick="rb(this,'res')">${v}</div>`).join('')}</div>
+<div class="slab">Précision du résultat</div>
+<div class="fs"><input class="fi" id="f_resultat" placeholder="ex : CDI signé le 12/05 — ou recherche active sans reclassement"></div>
+<div class="slab">Contexte complémentaire <span style="font-weight:400;text-transform:none;font-size:12px">(sans données nominatives)</span></div>
+<textarea class="fi" id="f_plus" rows="3" style="resize:vertical" placeholder="Profil, ancienneté secteur, contraintes mobilité, points forts…"></textarea>`,
+
+'2':`
+<div class="fs"><span class="fl">Secteur / métier cible</span><input class="fi" id="f_metier" placeholder="ex : Développeur web"></div>
+<div class="slab">Actions réalisées</div>
+<div class="chk-grid" id="ck_actions">${['Exploration métiers','Enquêtes métier','Validation projet','Recherche formation','Dossier financement','Contact organisme'].map(chkHtml).join('')}</div>
+<div class="slab">Ateliers mobilisés</div>
+<div class="chk-grid" id="ck_ateliers">${['Mes compétences','Projet de formation','Options d\'itinéraires','Mobilité','CPF / POEI','Dispositifs financement'].map(chkHtml).join('')}</div>
+<div class="slab">Avancement du projet</div>
+<div class="rg">${['Réflexion','Dossier en cours','Formation validée'].map(v=>`<div class="rb" data-g="avanc" onclick="rb(this,'avanc')">${v}</div>`).join('')}</div>
+<div class="slab">Freins identifiés</div>
+<div class="chk-grid" id="ck_freins">${['Financement','Délais','Niveau requis','Mobilité','Reconnaissance VAE'].map(chkHtml).join('')}</div>
+<div class="slab">Résultat final</div>
+<div class="rg">${['Formation engagée','Projet en cours','Réorientation'].map(v=>`<div class="rb" data-g="res" onclick="rb(this,'res')">${v}</div>`).join('')}</div>
+<div class="slab">Précision du résultat</div>
+<div class="fs"><input class="fi" id="f_resultat" placeholder="ex : Inscription validée formation RNCP Niv. 5"></div>
+<div class="slab">Contexte complémentaire <span style="font-weight:400;text-transform:none;font-size:12px">(sans données nominatives)</span></div>
+<textarea class="fi" id="f_plus" rows="3" style="resize:vertical" placeholder="Spécificités du projet, partenaires, situation particulière…"></textarea>`,
+
+'3':`
+<div class="fs"><span class="fl">Secteur / idée de création</span><input class="fi" id="f_metier" placeholder="ex : Salon de coiffure afro"></div>
+<div class="slab">Actions réalisées</div>
+<div class="chk-grid" id="ck_actions">${['Étude de marché','Business plan','Démarches administratives','Recherche financement','Contact partenaires','Immatriculation'].map(chkHtml).join('')}</div>
+<div class="slab">Ateliers mobilisés</div>
+<div class="chk-grid" id="ck_ateliers">${['Projet création','Statut juridique','Chiffre d\'affaires','Pitch projet','Posture entrepreneuriale'].map(chkHtml).join('')}</div>
+<div class="slab">Avancement</div>
+<div class="rg">${['Idée','Structuration','Lancement','Création effective'].map(v=>`<div class="rb" data-g="avanc" onclick="rb(this,'avanc')">${v}</div>`).join('')}</div>
+<div class="slab">Freins</div>
+<div class="chk-grid" id="ck_freins">${['Financement','Organisation','Viabilité marché','Compétences manquantes'].map(chkHtml).join('')}</div>
+<div class="slab">Résultat final</div>
+<div class="rg">${['Création effective','Projet en cours','Abandon'].map(v=>`<div class="rb" data-g="res" onclick="rb(this,'res')">${v}</div>`).join('')}</div>
+<div class="slab">Précision du résultat</div>
+<div class="fs"><input class="fi" id="f_resultat" placeholder="ex : SASU immatriculée le 03/04"></div>
+<div class="slab">Contexte complémentaire <span style="font-weight:400;text-transform:none;font-size:12px">(sans données nominatives)</span></div>
+<textarea class="fi" id="f_plus" rows="3" style="resize:vertical"></textarea>`,
+
+'4':`
+<div class="fs"><span class="fl">Piste envisagée (si existante)</span><input class="fi" id="f_metier" placeholder="ex : Logistique (flou)"></div>
+<div class="slab">Clarté du projet</div>
+<div class="rg">${['Clair','Partiel','Flou'].map(v=>`<div class="rb" data-g="projet" onclick="rb(this,'projet')">${v}</div>`).join('')}</div>
+<div class="slab">Freins identifiés</div>
+<div class="chk-grid" id="ck_freins">${['Manque de projet','Difficulté marché','Manque de confiance','Problèmes organisation','Santé','Situation personnelle'].map(chkHtml).join('')}</div>
+<div class="slab">Ateliers suivis</div>
+<div class="chk-grid" id="ck_ateliers">${['Objectiver contraintes','Pouvoir d\'agir','Mon profil personnel','Mes compétences','Autres ateliers'].map(chkHtml).join('')}</div>
+<div class="slab">Impact des ateliers</div>
+<div class="rg">${['Prise de conscience','Léger progrès','Faible effet'].map(v=>`<div class="rb" data-g="impact" onclick="rb(this,'impact')">${v}</div>`).join('')}</div>
+<div class="slab">Dynamique</div>
+<div class="rg">${['Autonome','Irrégulière','En retrait'].map(v=>`<div class="rb" data-g="dyn" onclick="rb(this,'dyn')">${v}</div>`).join('')}</div>
+<div class="slab">Accompagnement mis en place</div>
+<div class="chk-grid" id="ck_actions">${['Ajustement du plan','Travail sur le projet','Suivi renforcé','Travail posture / confiance'].map(chkHtml).join('')}</div>
+<div class="slab">Évolution observée</div>
+<div class="rg">${['Positive','Stable','Négative'].map(v=>`<div class="rb" data-g="evol" onclick="rb(this,'evol')">${v}</div>`).join('')}</div>
+<div class="slab">Situation finale</div>
+<div class="rg">${['Dynamique maintenue','À renforcer','Difficulté persistante'].map(v=>`<div class="rb" data-g="sitfin" onclick="rb(this,'sitfin')">${v}</div>`).join('')}</div>
+<div class="slab">Contexte complémentaire <span style="font-weight:400;text-transform:none;font-size:12px">(sans données nominatives)</span></div>
+<textarea class="fi" id="f_plus" rows="3" style="resize:vertical" placeholder="Nature des freins, contexte de vie, tentatives, points d'appui…"></textarea>`
+};
+
+const gInfo={
+  '1':{label:'G1 — Reclassement',type:'Retour à l\'emploi'},
+  '2':{label:'G2 — Reconversion',type:'Formation / changement de métier'},
+  '3':{label:'G3 — Création',type:'Projet entrepreneurial'},
+  '4':{label:'G4 — Parcours complexe',type:'Freins / blocages'}
+};
+
+function buildForm(){
+  document.getElementById('formContent').innerHTML=forms[G]||'';
+  if(isDemo)applyDemo();
+}
+
+function applyDemo(){
+  document.getElementById('demoNote').style.display='flex';
+  setVal('f_metier',demo.metier);setVal('f_nb',demo.nb);
+  setVal('f_res_ent',demo.res_ent);setVal('f_resultat',demo.res_det);setVal('f_plus',demo.plus);
+  setTimeout(()=>{
+    preChk('ck_actions',demo.actions);preChk('ck_ateliers',demo.ateliers);
+    preChk('ck_ajust',demo.ajust);preChk('ck_freins',demo.freins);
+    setRb('int',demo.intensite);setRb('apport',demo.apport);
+    setRb('dma',demo.dma);setRb('res',demo.res);
+  },60);
+}
+
+function loadDemo(){
+  G='1';
+  document.querySelectorAll('.grille-btn').forEach(b=>b.classList.toggle('sel',b.dataset.g==='1'));
+  setVal('f_ref',demo.ref);setRb('profil',demo.profil);
+  isDemo=true;
+  const b=document.getElementById('b01');b.disabled=false;b.style.opacity='1';
+  go(1);
+}
+
+function cv(id){return(document.getElementById(id)||{}).value||'';}
+function getR(group){const el=document.querySelector(`.rb[data-g="${group}"].on`);return el?el.textContent.trim():'non renseigné';}
+function getC(cid){const c=document.getElementById(cid);if(!c)return[];return Array.from(c.querySelectorAll('.chk.on')).map(el=>el.dataset.val||el.textContent.trim());}
+const bul=arr=>arr.length?arr.map(a=>'- '+a).join('\n'):'- Non renseigné';
+
+function buildOut(){
+  const ref=cv('f_ref')||'(réf. non saisie)';
+  const metier=cv('f_metier')||'non précisé';
+  const plus=cv('f_plus');
+  const profil=getR('profil');
+  const info=gInfo[G];
+  document.getElementById('pill1').textContent=info.label;
+  document.getElementById('pill2').textContent='Profil : '+profil;
+  document.getElementById('aliasDisplay').textContent=ref;
+
+  const actions=getC('ck_actions'),ateliers=getC('ck_ateliers'),freins=getC('ck_freins');
+  let p='';
+
+  if(G==='1'){
+    const int=getR('int'),apport=getR('apport'),dma=getR('dma');
+    const nb=cv('f_nb')||'non renseigné',resEnt=cv('f_res_ent')||'non renseigné';
+    const ajust=getC('ck_ajust'),res=getR('res'),resDet=cv('f_resultat');
+    p=`### CONTEXTE DU PARCOURS
+Type : Reclassement — retour à l'emploi
+Secteur / métier visé : ${metier}
+Profil du bénéficiaire : ${profil}
+
+### ACTIONS RÉALISÉES
+${bul(actions)}
+Intensité : ${int}
+
+### ATELIERS SUIVIS
+${bul(ateliers)}
+Apport principal : ${apport}
+
+### DMA
+Réalisée : ${dma}
+
+### ENTRETIENS
+Nombre : ${nb}
+Résultats : ${resEnt}
+
+### AJUSTEMENTS OPÉRÉS
+${bul(ajust)}
+
+### FREINS IDENTIFIÉS
+${bul(freins)}
+
+### RÉSULTAT FINAL
+${res}${resDet?' — '+resDet:''}
+${plus?'\n### ÉLÉMENTS CONTEXTUELS\n'+plus:''}
+### CONSIGNE
+Tu es consultant(e) expert(e) en accompagnement CSP. Rédige un bilan final professionnel en prose fluide (200-300 mots). Relie explicitement actions → résultats et ateliers → progression. Montre les ajustements opérés. Conclus sur la situation finale et les perspectives. Ton bienveillant, factuel, valorisant.`;
+  } else if(G==='2'){
+    const avanc=getR('avanc'),res=getR('res'),resDet=cv('f_resultat');
+    p=`### CONTEXTE DU PARCOURS
+Type : Reconversion / Formation
+Secteur / métier cible : ${metier}
+Profil du bénéficiaire : ${profil}
+
+### ACTIONS RÉALISÉES
+${bul(actions)}
+
+### ATELIERS SUIVIS
+${bul(ateliers)}
+
+### AVANCEMENT DU PROJET
+${avanc}
+
+### FREINS IDENTIFIÉS
+${bul(freins)}
+
+### RÉSULTAT FINAL
+${res}${resDet?' — '+resDet:''}
+${plus?'\n### ÉLÉMENTS CONTEXTUELS\n'+plus:''}
+### CONSIGNE
+Tu es consultant(e) expert(e) en accompagnement CSP. Rédige un bilan final professionnel en prose fluide (200-300 mots). Valorise le travail de définition du projet, le rôle des ateliers, les freins traités et l'avancement concret. Ton bienveillant, factuel, encourageant.`;
+  } else if(G==='3'){
+    const avanc=getR('avanc'),res=getR('res'),resDet=cv('f_resultat');
+    p=`### CONTEXTE DU PARCOURS
+Type : Création d'entreprise
+Secteur / projet : ${metier}
+Profil du bénéficiaire : ${profil}
+
+### ACTIONS RÉALISÉES
+${bul(actions)}
+
+### ATELIERS SUIVIS
+${bul(ateliers)}
+
+### AVANCEMENT
+${avanc}
+
+### FREINS
+${bul(freins)}
+
+### RÉSULTAT FINAL
+${res}${resDet?' — '+resDet:''}
+${plus?'\n### ÉLÉMENTS CONTEXTUELS\n'+plus:''}
+### CONSIGNE
+Tu es consultant(e) expert(e) en accompagnement CSP. Rédige un bilan final professionnel en prose fluide (200-300 mots). Valorise la démarche entrepreneuriale, le rôle des ateliers, les obstacles et l'avancement concret. Ton bienveillant, valorisant, factuel.`;
+  } else if(G==='4'){
+    const projet=getR('projet'),impact=getR('impact'),dyn=getR('dyn'),evol=getR('evol'),sitfin=getR('sitfin');
+    p=`### CONTEXTE DU PARCOURS
+Type : Parcours complexe — freins / blocages
+Piste envisagée : ${metier}
+Profil du bénéficiaire : ${profil}
+
+### CLARTÉ DU PROJET
+${projet}
+
+### FREINS IDENTIFIÉS
+${bul(freins)}
+
+### ATELIERS SUIVIS
+${bul(ateliers)}
+Impact : ${impact}
+
+### ACCOMPAGNEMENT MIS EN PLACE
+${bul(actions)}
+
+### DYNAMIQUE DU BÉNÉFICIAIRE
+${dyn}
+
+### ÉVOLUTION OBSERVÉE
+${evol}
+
+### SITUATION FINALE
+${sitfin}
+${plus?'\n### ÉLÉMENTS CONTEXTUELS\n'+plus:''}
+### CONSIGNE
+Tu es consultant(e) expert(e) en accompagnement CSP. Rédige un bilan final professionnel en prose fluide (200-300 mots). Décris les freins sans stigmatiser, montre ce qui a été tenté et ajusté, valorise toute progression même partielle. Conclus sur la situation réelle et les pistes. Ton bienveillant, nuancé, factuel.`;
+  }
+  document.getElementById('outbox').textContent=p;
+}
+
+function doCopy(){
+  const t=document.getElementById('outbox').textContent;
+  navigator.clipboard.writeText(t).then(()=>{
+    const ok=document.getElementById('copyOk');
+    ok.style.display='inline-flex';
+    setTimeout(()=>ok.style.display='none',2200);
+  }).catch(()=>{
+    const ta=document.createElement('textarea');
+    ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);
+    const ok=document.getElementById('copyOk');ok.style.display='inline-flex';
+    setTimeout(()=>ok.style.display='none',2200);
+  });
+}
+</script>
+</body>
+</html>
